@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax Summary 2025 — Leslie Zinn & Jorge Villalba</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --midnight: #0B2038;
+    --ocean: #306E9E;
+    --ocean-light: #4D95B5;
+    --deep-sea: #1F496D;
+    --gold: #CAA977;
+    --silver: #E5E6E7;
+    --gray: #848484;
+    --white: #FFFFFF;
+    --surface: #0e2844;
+    --border: #1a3a5c;
+    --text-secondary: #a8bfd4;
+    --text-muted: #536f8a;
+    --green: #6bbf8a;
+    --red: #e07070;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--midnight);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--deep-sea), var(--midnight));
+    border-bottom: 1px solid rgba(202,169,119,0.3);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .wordmark {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .topbar-right { text-align: right; }
+  .topbar-right .doc-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    color: var(--text-secondary);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .topbar-right .confidential {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+    opacity: 0.8;
+  }
+  .page-header {
+    padding: 40px 32px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-variant: small-caps;
+    margin-bottom: 8px;
+  }
+  .page-header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--white);
+    line-height: 1.1;
+  }
+  .page-header .subhead {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+  .gold-rule { width: 48px; height: 2px; background: var(--gold); margin-top: 16px; }
+  .content { padding: 24px 32px 48px; max-width: 960px; margin: 0 auto; }
+  .col-headers {
+    display: grid;
+    grid-template-columns: 1fr 130px 130px 120px;
+    padding: 8px 16px;
+    margin-bottom: 8px;
+  }
+  .col-headers span {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: right;
+  }
+  .col-headers span:first-child { text-align: left; }
+  .section-header {
+    display: grid;
+    grid-template-columns: 1fr 130px 130px 120px;
+    padding: 13px 16px;
+    background: var(--surface);
+    border-left: 3px solid var(--gold);
+    border-radius: 4px;
+    margin-bottom: 2px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+    align-items: center;
+  }
+  .section-header:hover { background: #132f4a; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .chevron { font-size: 10px; color: var(--gold); transition: transform 0.2s; display: inline-block; }
+  .section-header.open .chevron { transform: rotate(90deg); }
+  .section-total {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--white);
+    text-align: right;
+  }
+  .rows-container {
+    display: none;
+    border-left: 3px solid rgba(202,169,119,0.25);
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-radius: 0 0 4px 4px;
+  }
+  .rows-container.open { display: block; }
+  .data-row {
+    display: grid;
+    grid-template-columns: 1fr 130px 130px 120px;
+    padding: 9px 16px;
+    border-top: 1px solid rgba(26,58,92,0.6);
+    align-items: center;
+    transition: background 0.1s;
+  }
+  .data-row:hover { background: rgba(48,110,158,0.07); }
+  .data-row.hl { background: rgba(202,169,119,0.07); }
+  .data-row.hl-red { background: rgba(224,112,112,0.08); }
+  .row-label { font-size: 13px; color: var(--text-secondary); padding-left: 4px; }
+  .rv {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--white);
+  }
+  .rv.m { color: var(--text-muted); font-weight: 400; }
+  .rv.g { color: var(--gold); }
+  .rv.r { color: var(--red); }
+  .rv.gr { color: var(--green); }
+  .dc { text-align: right; }
+  .db {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .db.up { background: rgba(107,191,138,0.15); color: var(--green); }
+  .db.dn { background: rgba(224,112,112,0.15); color: var(--red); }
+  .db.na { color: var(--text-muted); font-size: 13px; background: none; padding: 0; font-weight: 400; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+  .card { background: var(--surface); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+  .card-stripe { height: 4px; }
+  .card-stripe.red { background: var(--red); }
+  .card-stripe.blue { background: var(--ocean-light); }
+  .card-body { padding: 20px 20px 18px; }
+  .card-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .card-value { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1; }
+  .card-value.red { color: var(--red); }
+  .card-value.blue { color: var(--ocean-light); }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin-top: 5px; font-weight: 300; }
+  .footer {
+    margin-top: 48px;
+    padding: 18px 32px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-left { display: flex; align-items: center; gap: 10px; }
+  .footer-wordmark { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; color: var(--gold); letter-spacing: 3px; opacity: 0.7; }
+  .footer-right { font-size: 11px; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+  @media print { .section-header { cursor: default; } .rows-container { display: block !important; } }
+</style>
+</head>
+<body>
+
+<script>
+  (function() {
+    const correct = "6359";
+    const key = "zinn_auth";
+    if (sessionStorage.getItem(key) !== correct) {
+      document.addEventListener("DOMContentLoaded", function() {
+        document.body.innerHTML = `
+          <div id="pw-wall" style="
+            position:fixed;inset:0;background:#0B2038;
+            display:flex;align-items:center;justify-content:center;
+            font-family:'Barlow Condensed',sans-serif;z-index:9999;">
+            <div style="
+              background:#0e2844;border:1px solid #1a3a5c;
+              border-top:3px solid #CAA977;border-radius:8px;
+              padding:48px 40px;text-align:center;width:320px;">
+              <svg width="36" height="40" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:16px">
+                <path d="M16 1L2 7V19C2 26.18 8.1 32.74 16 35C23.9 32.74 30 26.18 30 19V7L16 1Z" stroke="#CAA977" stroke-width="1.8" fill="rgba(202,169,119,0.06)"/>
+                <text x="16" y="23" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="14" fill="#CAA977" text-anchor="middle">C</text>
+              </svg>
+              <div style="font-size:11px;letter-spacing:3px;color:#CAA977;text-transform:uppercase;margin-bottom:6px">Centurion</div>
+              <div style="font-size:13px;color:#a8bfd4;letter-spacing:1px;margin-bottom:28px;font-weight:300">Confidential Client Document</div>
+              <input id="pw-input" type="password" placeholder="Enter access code"
+                style="width:100%;padding:11px 14px;background:#0B2038;border:1px solid #1a3a5c;
+                border-radius:4px;color:#fff;font-family:'Barlow Condensed',sans-serif;
+                font-size:16px;letter-spacing:4px;text-align:center;outline:none;margin-bottom:10px;"
+                onkeydown="if(event.key==='Enter')checkPw()" />
+              <div id="pw-error" style="color:#e07070;font-size:12px;letter-spacing:1px;min-height:18px;margin-bottom:10px"></div>
+              <button onclick="checkPw()"
+                style="width:100%;padding:11px;background:#CAA977;border:none;border-radius:4px;
+                color:#0B2038;font-family:'Barlow Condensed',sans-serif;font-weight:700;
+                font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">
+                Access Document
+              </button>
+            </div>
+          </div>`;
+      });
+    }
+    window.checkPw = function() {
+      const val = document.getElementById("pw-input").value;
+      if (val === correct) {
+        sessionStorage.setItem(key, correct);
+        location.reload();
+      } else {
+        document.getElementById("pw-error").textContent = "Incorrect access code";
+        document.getElementById("pw-input").value = "";
+        document.getElementById("pw-input").focus();
+      }
+    };
+  })();
+</script>
+
+<nav class="topbar">
+  <div class="topbar-left">
+    <svg width="32" height="36" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 1L2 7V19C2 26.18 8.1 32.74 16 35C23.9 32.74 30 26.18 30 19V7L16 1Z" stroke="#CAA977" stroke-width="1.8" fill="rgba(202,169,119,0.06)"/>
+      <text x="16" y="23" font-family="'Barlow Condensed', sans-serif" font-weight="700" font-size="14" fill="#CAA977" text-anchor="middle">C</text>
+    </svg>
+    <span class="wordmark">Centurion</span>
+  </div>
+  <div class="topbar-right">
+    <div class="doc-title">Federal Tax Summary · 2025 vs. 2024</div>
+    <div class="confidential">Confidential Client Document</div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="eyebrow">Federal Income Tax Summary · Tax Year 2025</div>
+  <h1>Leslie Zinn &amp; Jorge Villalba</h1>
+  <div class="subhead">Year-over-Year Comparison — 2025 vs. 2024</div>
+  <div class="gold-rule"></div>
+</div>
+
+<div class="content">
+
+  <div class="col-headers">
+    <span>Line Item</span>
+    <span>2025</span>
+    <span>2024</span>
+    <span>Change</span>
+  </div>
+
+  <!-- INCOME -->
+  <div class="section-header" onclick="toggle(this)">
+    <div class="section-title"><span class="chevron">▶</span> Income</div>
+    <div class="section-total" style="text-align:right">$1,070,768</div>
+    <div class="section-total" style="text-align:right;color:var(--text-secondary)">$212,074</div>
+    <div class="dc"><span class="db up">+$858,694</span></div>
+  </div>
+  <div class="rows-container">
+    <div class="data-row">
+      <span class="row-label">Wages, salaries, tips</span>
+      <span class="rv">$21,102</span>
+      <span class="rv m">$91,669</span>
+      <div class="dc"><span class="db dn">−$70,567</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Interest income</span>
+      <span class="rv">$270,998</span>
+      <span class="rv m">$68,899</span>
+      <div class="dc"><span class="db up">+$202,099</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Dividend income</span>
+      <span class="rv">$73,069</span>
+      <span class="rv m">$14,196</span>
+      <div class="dc"><span class="db up">+$58,873</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Capital gain or loss</span>
+      <span class="rv">$18,903</span>
+      <span class="rv m">$154,972</span>
+      <div class="dc"><span class="db dn">−$136,069</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Other gain / loss (Form 4797)</span>
+      <span class="rv m">—</span>
+      <span class="rv m">$739</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Rent, royalty, partnership, S-Corp, trust</span>
+      <span class="rv">$1,110,406</span>
+      <span class="rv m">$504,503</span>
+      <div class="dc"><span class="db up">+$605,903</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Other income / (loss)</span>
+      <span class="rv r">−$423,710</span>
+      <span class="rv m">−$622,904</span>
+      <div class="dc"><span class="db up">+$199,194</span></div>
+    </div>
+    <div class="data-row hl">
+      <span class="row-label" style="color:var(--white);font-weight:600">Total Income</span>
+      <span class="rv g">$1,070,768</span>
+      <span class="rv m">$212,074</span>
+      <div class="dc"><span class="db up">+$858,694</span></div>
+    </div>
+  </div>
+
+  <!-- ADJUSTMENTS -->
+  <div class="section-header" onclick="toggle(this)">
+    <div class="section-title"><span class="chevron">▶</span> Adjustments to Income</div>
+    <div class="section-total" style="text-align:right">$0</div>
+    <div class="section-total" style="text-align:right;color:var(--text-secondary)">$0</div>
+    <div class="dc"><span class="db na">—</span></div>
+  </div>
+  <div class="rows-container">
+    <div class="data-row">
+      <span class="row-label">Total adjustments</span>
+      <span class="rv">$0</span>
+      <span class="rv m">$0</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row hl">
+      <span class="row-label" style="color:var(--white);font-weight:600">Adjusted Gross Income</span>
+      <span class="rv g">$1,070,768</span>
+      <span class="rv m">$212,074</span>
+      <div class="dc"><span class="db up">+$858,694</span></div>
+    </div>
+  </div>
+
+  <!-- ITEMIZED DEDUCTIONS -->
+  <div class="section-header" onclick="toggle(this)">
+    <div class="section-title"><span class="chevron">▶</span> Itemized Deductions</div>
+    <div class="section-total" style="text-align:right">$49,132</div>
+    <div class="section-total" style="text-align:right;color:var(--text-secondary)">$56,348</div>
+    <div class="dc"><span class="db dn">−$7,216</span></div>
+  </div>
+  <div class="rows-container">
+    <div class="data-row">
+      <span class="row-label">Taxes paid</span>
+      <span class="rv">$10,000</span>
+      <span class="rv m">$10,000</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Interest paid</span>
+      <span class="rv">$979</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Charitable contributions</span>
+      <span class="rv">$34,195</span>
+      <span class="rv m">$46,348</span>
+      <div class="dc"><span class="db dn">−$12,153</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Other miscellaneous deductions</span>
+      <span class="rv">$3,958</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row hl">
+      <span class="row-label" style="color:var(--white);font-weight:600">Total Itemized Deductions (used)</span>
+      <span class="rv g">$49,132</span>
+      <span class="rv m">$56,348</span>
+      <div class="dc"><span class="db dn">−$7,216</span></div>
+    </div>
+  </div>
+
+  <!-- TAX COMPUTATION -->
+  <div class="section-header" onclick="toggle(this)">
+    <div class="section-title"><span class="chevron">▶</span> Tax Computation</div>
+    <div class="section-total" style="text-align:right">$293,356</div>
+    <div class="section-total" style="text-align:right;color:var(--text-secondary)">$9,251</div>
+    <div class="dc"><span class="db up">+$284,105</span></div>
+  </div>
+  <div class="rows-container">
+    <div class="data-row">
+      <span class="row-label">Standard deduction</span>
+      <span class="rv">$31,500</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Deduction used (larger of itemized or standard)</span>
+      <span class="rv">$49,132</span>
+      <span class="rv m">$56,348</span>
+      <div class="dc"><span class="db dn">−$7,216</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Qualified business income deduction (QBID)</span>
+      <span class="rv">$13,292</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row hl">
+      <span class="row-label" style="color:var(--white);font-weight:600">Taxable Income</span>
+      <span class="rv g">$1,008,344</span>
+      <span class="rv m">$155,726</span>
+      <div class="dc"><span class="db up">+$852,618</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Tax before credits</span>
+      <span class="rv">$293,356</span>
+      <span class="rv m">$9,251</span>
+      <div class="dc"><span class="db up">+$284,105</span></div>
+    </div>
+  </div>
+
+  <!-- CREDITS & OTHER TAXES -->
+  <div class="section-header" onclick="toggle(this)">
+    <div class="section-title"><span class="chevron">▶</span> Credits &amp; Other Taxes</div>
+    <div class="section-total" style="text-align:right">$308,787</div>
+    <div class="section-total" style="text-align:right;color:var(--text-secondary)">$6,751</div>
+    <div class="dc"><span class="db up">+$302,036</span></div>
+  </div>
+  <div class="rows-container">
+    <div class="data-row">
+      <span class="row-label">Foreign tax credit</span>
+      <span class="rv">$192</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">General business credit</span>
+      <span class="rv">$15,566</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Other credits</span>
+      <span class="rv m">—</span>
+      <span class="rv m">$2,500</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Total credits</span>
+      <span class="rv">$15,758</span>
+      <span class="rv m">$2,500</span>
+      <div class="dc"><span class="db up">+$13,258</span></div>
+    </div>
+    <div class="data-row hl">
+      <span class="row-label" style="color:var(--white);font-weight:600">Tax After Credits</span>
+      <span class="rv g">$277,598</span>
+      <span class="rv m">$6,751</span>
+      <div class="dc"><span class="db up">+$270,847</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Other taxes</span>
+      <span class="rv">$31,189</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row hl">
+      <span class="row-label" style="color:var(--white);font-weight:600">Total Tax</span>
+      <span class="rv g">$308,787</span>
+      <span class="rv m">$6,751</span>
+      <div class="dc"><span class="db up">+$302,036</span></div>
+    </div>
+  </div>
+
+  <!-- PAYMENTS & WITHHOLDING -->
+  <div class="section-header" onclick="toggle(this)">
+    <div class="section-title"><span class="chevron">▶</span> Payments &amp; Withholding</div>
+    <div class="section-total" style="text-align:right">$300</div>
+    <div class="section-total" style="text-align:right;color:var(--text-secondary)">$8,297</div>
+    <div class="dc"><span class="db dn">−$7,997</span></div>
+  </div>
+  <div class="rows-container">
+    <div class="data-row">
+      <span class="row-label">Federal income tax withheld</span>
+      <span class="rv">$300</span>
+      <span class="rv m">$8,297</span>
+      <div class="dc"><span class="db dn">−$7,997</span></div>
+    </div>
+    <div class="data-row hl">
+      <span class="row-label" style="color:var(--white);font-weight:600">Total Payments</span>
+      <span class="rv g">$300</span>
+      <span class="rv m">$8,297</span>
+      <div class="dc"><span class="db dn">−$7,997</span></div>
+    </div>
+  </div>
+
+  <!-- BALANCE DUE / REFUND -->
+  <div class="section-header" onclick="toggle(this)" style="border-left-color:var(--red)">
+    <div class="section-title" style="color:var(--red)"><span class="chevron" style="color:var(--red)">▶</span> Balance Due / Refund</div>
+    <div class="section-total" style="text-align:right;color:var(--red)">$308,819 due</div>
+    <div class="section-total" style="text-align:right;color:var(--green)">$1,546 refund</div>
+    <div class="dc"><span class="db na">—</span></div>
+  </div>
+  <div class="rows-container" style="border-left-color:rgba(224,112,112,0.3)">
+    <div class="data-row">
+      <span class="row-label">Amount overpaid (refund)</span>
+      <span class="rv m">—</span>
+      <span class="rv gr">$1,546</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row">
+      <span class="row-label">Underpayment penalty</span>
+      <span class="rv r">$332</span>
+      <span class="rv m">—</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+    <div class="data-row hl-red">
+      <span class="row-label" style="color:var(--white);font-weight:600">Net Amount Due / (Refund)</span>
+      <span class="rv r" style="font-size:17px">$308,819</span>
+      <span class="rv gr" style="font-size:17px">(−$1,546)</span>
+      <div class="dc"><span class="db na">—</span></div>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-stripe red"></div>
+      <div class="card-body">
+        <div class="card-label">Amount Due — 2025</div>
+        <div class="card-value red">$308,819</div>
+        <div class="card-sub">vs. $1,546 refund in 2024 · includes $332 underpayment penalty</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-stripe blue"></div>
+      <div class="card-body">
+        <div class="card-label">Effective Tax Rate</div>
+        <div class="card-value blue">30.6%</div>
+        <div class="card-sub">vs. 4.0% in 2024 · 37% bracket · AGI $1,070,768</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div class="footer-left">
+    <svg width="20" height="23" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 1L2 7V19C2 26.18 8.1 32.74 16 35C23.9 32.74 30 26.18 30 19V7L16 1Z" stroke="#CAA977" stroke-width="1.8" fill="none" opacity="0.6"/>
+      <text x="16" y="23" font-family="'Barlow Condensed', sans-serif" font-weight="700" font-size="14" fill="#CAA977" text-anchor="middle" opacity="0.6">C</text>
+    </svg>
+    <span class="footer-wordmark">Centurion</span>
+  </div>
+  <div class="footer-right">Confidential — For Client Use Only</div>
+</footer>
+
+<script>
+  function toggle(header) {
+    const container = header.nextElementSibling;
+    const isOpen = header.classList.contains('open');
+    header.classList.toggle('open', !isOpen);
+    container.classList.toggle('open', !isOpen);
+  }
+</script>
+</body>
+</html>
